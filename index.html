@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fashion Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: entre copines, simple, girly
+   IDEA: jeu télé de mode — même code, même roue sur tous les téléphones
+   PICTURE: la roue rose à nœud
+   COLOUR and TYPE: rose poudré, fuchsia, framboise, or ; Bodoni Moda + DM Sans
+   LAYOUT: code, roue + carte du round, mon look, règles */
+:root{color-scheme:light dark;--bg:light-dark(#fde4ee,#1c0a15);--ink:light-dark(#3a0c24,#fbe4ef);--card:light-dark(#fff,#2a1120);--soft:light-dark(#f8c8da,#4a1b34);--pink:#e2337f;--berry:light-dark(#7a1846,#f37bb0);--mute:light-dark(#8a4a68,#d6a3bb)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+button,select{min-height:44px;border-radius:999px;cursor:pointer}
+:focus-visible{outline:3px solid #c8963e;outline-offset:2px}
+.btn{border:0;background:var(--pink);color:#fff;font-weight:700;padding:0 22px}
+.btn:disabled{opacity:.5;cursor:default}
+.ghost{background:transparent;border:1px solid var(--berry);color:var(--berry);padding:0 18px}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 40px rgba(122,24,70,.12)}
+.mute{color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top h1{font-size:clamp(38px,7vw,60px);font-style:italic;color:var(--berry)}
+.who{margin-top:8px;font-size:15px}
+.who button{min-height:32px;padding:0 12px;font-size:14px;margin-left:6px}
+</style>
+<header class="band top" style="padding-bottom:4px"><div class="wrap">
+  <h1>Fashion Challenge</h1>
+  <p class="who mute" id="who"></p>
+</div></header>
+
+<style>
+.join{max-width:520px}
+.join h2{font-size:34px;color:var(--berry);margin-bottom:8px}
+.join label{display:block;font-weight:700;margin:14px 0 6px}
+.join input{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:0 14px;text-transform:none}
+#code{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+</style>
+<section class="band" id="joinsec" style="padding-top:8px"><div class="wrap">
+  <form class="card join" id="jf">
+    <h2>On joue ?</h2>
+    <p class="mute">Mettez toutes <b>le même code</b> : la roue tombera sur le même thème chez tout le monde.</p>
+    <label for="nm">Ton prénom</label><input id="nm" maxlength="20" required autocomplete="given-name">
+    <label for="code">Code de la partie</label><input id="code" maxlength="20" required placeholder="Ex : MARLY" autocomplete="off">
+    <button class="btn" style="margin-top:18px">C'est parti</button>
+  </form>
+</div></section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;padding-top:8px}
+.wheelbox{position:relative;width:min(100%,430px);aspect-ratio:1;margin:0 auto}
+#wheel{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 18px 30px rgba(122,24,70,.28))}
+.pointer{position:absolute;left:50%;top:-6px;width:38px;height:46px;transform:translateX(-50%);z-index:2}
+#spin{display:block;margin:20px auto 0;padding:0 44px;min-height:56px;font-size:18px;box-shadow:0 6px 0 #9c1555}
+#spin:disabled{box-shadow:none}
+.opts{display:flex;justify-content:center;margin-top:12px;font-size:15px;gap:8px;align-items:center}
+.opts select{border:1px solid var(--soft);background:var(--card);color:var(--ink);padding:0 14px}
+#card h2{font-size:clamp(32px,4.5vw,46px);color:var(--berry);margin:4px 0 8px}
+.round{font-size:14px;color:var(--mute);font-weight:500;margin:0}
+.step{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--pink);color:#fff;font-size:15px}
+.big{font:500 clamp(26px,5vw,34px)/1.1 "Bodoni Moda",serif;color:var(--berry);margin:2px 0 10px}
+.twist{margin:12px 0;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.twist b{display:block;font-size:13px;color:var(--berry)}
+.timer{font:500 clamp(56px,12vw,84px)/1 "Bodoni Moda",serif;color:var(--pink);margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#c8102e;color:#fff;font-weight:700;text-decoration:none}
+@media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band game wrap" id="gamesec" hidden>
+  <section aria-label="Roue">
+    <div class="wheelbox">
+      <svg class="pointer" viewBox="0 0 38 46" aria-hidden="true"><path d="M19 46 L3 10 A16 16 0 1 1 35 10 Z" fill="#c8963e"/><circle cx="19" cy="15" r="6" fill="#fff"/></svg>
+      <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Roue des thèmes"></svg>
+    </div>
+    <button class="btn" id="spin">Tourne !</button>
+    <div class="opts"><label for="mins">Chrono</label><select id="mins"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
+  </section>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<style>
+.look h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0;max-width:520px}
+.pic{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--soft)}
+.pic.main{grid-column:span 2;grid-row:span 2}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .lab{position:absolute;left:4px;bottom:4px;background:rgba(255,255,255,.9);color:#7a1846;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+.pic button{position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff}
+.up{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed var(--pink);border-radius:12px;color:var(--pink);font-weight:700;font-size:12px;cursor:pointer;text-align:center;padding:4px}
+.up b{font-size:22px;line-height:1}
+.up input{display:none}
+#prev{max-width:520px;width:100%;border-radius:16px;display:block;margin-top:12px}
+</style>
+<section class="band look" id="looksec" hidden><div class="wrap">
+  <h2>Mon look</h2>
+  <p class="mute">Appuie sur une case pour mettre ta photo. La tenue est obligée, le reste c'est en plus.</p>
+  <div class="pics" id="pics"></div>
+  <div class="acts"><button class="btn" id="send" disabled>Envoyer mon moodboard</button><button class="ghost" id="see" disabled>Voir le moodboard</button></div>
+  <p class="mute" id="sendhint" style="font-size:14px"></p>
+  <img id="prev" alt="Mon moodboard" hidden>
+</div></section>
+
+<style>
+.vote{background:var(--berry);color:light-dark(#fff,#1c0a15)}
+.vote h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}
+.vote ul{margin:0;padding-left:20px;max-width:70ch}
+.vote li{margin-bottom:6px}
+.vote .btn{background:#fff;color:var(--berry);margin-top:16px}
+</style>
+<section class="band vote" id="votesec" hidden><div class="wrap">
+  <h2>Le vote</h2>
+  <ul>
+    <li>Chacune envoie son moodboard dans le groupe WhatsApp (bouton « Envoyer mon moodboard »).</li>
+    <li>Une de vous lance un <b>sondage WhatsApp</b> avec vos prénoms : « Qui a le meilleur look ? »</li>
+    <li>On vote pour une autre que soi. Celle qui a le plus de votes gagne le round.</li>
+    <li>Égalité : tirez au sort avec le bouton en dessous.</li>
+    <li>Réagissez : ça flingue, je valide, ouh la pétasse, elle a ate, +1000 aura…</li>
+  </ul>
+  <form id="tf" class="acts" style="margin-top:18px"><input id="tiein" placeholder="Égalité ? Ex : Marly, Aïcha" aria-label="Prénoms à égalité" style="flex:1 1 220px;min-height:44px;border-radius:999px;border:0;padding:0 16px"><button class="ghost" style="border-color:#fff;color:#fff">Tirer au sort</button></form>
+  <p id="tieres" style="font:italic 500 28px 'Bodoni Moda',serif;margin:12px 0 0"></p>
+  <button class="btn" id="next">Round suivant</button>
+</div></section>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:10;max-width:90vw;font-size:15px}
+</style>
+<div id="toast" hidden></div>
+
+<script>
+{
+let R=Math.random;
+const T=[
+ {n:'Cocktail',s:'Cocktail',q:'cocktail party outfit',k:'robe satin, talons, chignon'},
+ {n:'Pyjama party',s:'Pyjama',q:'pajama party outfit aesthetic',k:'ensemble satin, chaussons, masque de nuit'},
+ {n:'Anniv',s:'Anniv',q:'birthday outfit ideas',k:'mini robe qui brille, bijoux, nail art'},
+ {n:'Ciné',s:'Ciné',q:'movie date casual outfit',k:'jean baggy, cardigan, baskets'},
+ {n:'Un verre',s:'Un verre',q:'drinks night outfit',k:'top corset, jean droit, mini sac'},
+ {n:'Brunch',s:'Brunch',q:'brunch outfit girls',k:'ensemble lin, sandales, lunettes'},
+ {n:'Plage',s:'Plage',q:'beach day outfit',k:'maillot, paréo, panier en osier'},
+ {n:'Piscine',s:'Piscine',q:'pool party outfit',k:'maillot une pièce, kimono, claquettes'},
+ {n:'Date',s:'Date',q:'date night outfit',k:'robe fluide, gloss, parfum'},
+ {n:'Shopping',s:'Shopping',q:'shopping day outfit chic',k:'tote bag, baskets, veste oversize'},
+ {n:'Chill à la maison',s:'Chill maison',q:'cozy home outfit loungewear',k:'jogging chic, pince crabe, chaussettes'},
+ {n:'Avion',s:'Avion',q:'airport outfit travel',k:'ensemble maille, gros sac, lunettes'},
+ {n:'Invitée à un mariage',s:'Invitée mariage',q:'wedding guest outfit',k:'robe longue, pochette, sandales à talons'},
+ {n:'Boîte de nuit',s:'Boîte',q:'club night outfit',k:'mini robe, talons, gros bijoux'},
+ {n:'Concert',s:'Concert',q:'concert outfit',k:'cuir, bottes, lunettes'},
+ {n:'Noël',s:'Noël',q:'christmas party outfit',k:'velours, rouge, paillettes'},
+ {n:'Journée de cours',s:'Cours',q:'school day outfit college',k:'jean, pull, sac à dos'},
+ {n:'Entretien d\'embauche',s:'Entretien',q:'job interview outfit women',k:'blazer, pantalon droit, mocassins'},
+ {n:'Shooting photo',s:'Shooting',q:'photoshoot outfit ideas',k:'pièce forte, couleur qui pète, pose'},
+ {n:'Dimanche en famille',s:'Famille',q:'sunday family lunch outfit',k:'robe simple, pagne, ballerines'},
+ {n:'Nuit avec lui',s:'Nuit avec lui',q:'satin nightwear set aesthetic',k:'nuisette satin, kimono, parfum'},
+ {n:'Dîner aux chandelles',s:'Chandelles',q:'romantic dinner outfit sexy',k:'robe moulante, talons, rouge à lèvres'},
+ {n:'Week-end en amoureux',s:'Week-end love',q:'romantic weekend getaway outfit',k:'robe légère, lunettes, petit sac'},
+ {n:'Mode baddie',s:'Mode baddie',q:'baddie outfit',k:'corset, cuir, lunettes, ongles longs'},
+ {n:'Hot girl summer',s:'Hot girl summer',q:'hot girl summer outfit',k:'mini jupe, crop top, sandales'},
+ {n:'Saint-Valentin',s:'Saint-Valentin',q:'valentines day outfit lace',k:'rouge, satin, dentelle'},
+ {n:'Anniv de mon chéri',s:'Anniv chéri',q:'boyfriend birthday dinner outfit',k:'robe satin, bijoux dorés, talons'}
+];
+const COL=['rouge','vert sauge','bleu ciel','chocolat','beige','noir et blanc','rose fuchsia','jaune beurre','lilas','orange'];
+const PR=['léopard','rayures','fleurs','pois','carreaux'];
+const rnd=a=>a[Math.floor(R()*a.length)];
+const TW=[
+ ()=>'Que du '+rnd(COL)+', débrouille-toi.',
+ ()=>'Imprimé '+rnd(PR)+' obligatoire, au moins sur une pièce.',
+ ()=>'Du pagne quelque part, c\'est obligé.',
+ ()=>'Budget max 30 000 FCFA (≈ 46 €) pour tout le look.',
+ ()=>'Budget de luxe : 655 000 FCFA (≈ 1 000 €), lâche-toi.',
+ ()=>'Monochrome de la tête aux pieds.',
+ ()=>'Vibe années 2000.',
+ ()=>'Le contraire de ton style, sors de ta zone.',
+ ()=>'Chaussures plates only.',
+ ()=>'Look de star : les autres doivent deviner qui.',
+ ()=>'Ongles et make-up assortis à une pièce du look.',
+ ()=>'Satin ou dentelle obligé.',
+ ()=>'Une pièce rouge passion, obligée.',
+ ()=>'Montre une épaule, le dos ou les jambes : à toi de choisir.',
+ ()=>'Mode femme fatale : total look noir.',
+ ()=>'Talons de 10 cm minimum, pas de négociation.',
+ ()=>'Pas de défi, fais-toi plaisir.'
+];
+const N=T.length,A=360/N,SPIN=4700;
+const EL=['Tenue','Chaussures','Sac','Bijoux','Accessoires','Coiffure','Make-up','Ongles'];
+const FILL=['#e2337f','#f8c8da','#7a1846','#fff3f8','#b81d63'],TXT=['#fff','#7a1846','#fff','#7a1846','#fff'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}};
+const rng=s=>{let a=hash(s)();return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let S={name:'',code:'',round:1,spunAt:null,endAt:null,mins:15};
+try{S={...S,...JSON.parse(ls.get('fcl')||'{}')}}catch(e){}
+const save=()=>ls.set('fcl',JSON.stringify(S));
+let slots={},rot=0;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)}
+function pick(){
+ const g=rng(S.code),perm=T.map((_,i)=>i);for(let i=N-1;i>0;i--){const j=Math.floor(g()*(i+1));[perm[i],perm[j]]=[perm[j],perm[i]]}
+ const i=perm[(S.round-1)%N];
+ R=rng(S.code+'#'+S.round);const tw=rnd(TW)();R=Math.random;
+ return{i,tw}
+}
+const P=(a,r)=>{const t=a*Math.PI/180;return[(200+r*Math.sin(t)).toFixed(2),(200-r*Math.cos(t)).toFixed(2)]};
+function drawWheel(){const Rr=186;let s='<circle cx="200" cy="200" r="196" fill="#c8963e"/>';
+ T.forEach((t,i)=>{const a0=i*A,m=a0+A/2,[x0,y0]=P(a0,Rr),[x1,y1]=P(a0+A,Rr),c=(N%4===1&&i===N-1)?4:i%4,f=m>180;
+  s+=`<path d="M200 200 L${x0} ${y0} A${Rr} ${Rr} 0 0 1 ${x1} ${y1} Z" fill="${FILL[c]}" stroke="#c8963e" stroke-width="1.5"/><text x="${f?85:315}" y="200" transform="rotate(${f?m+90:m-90} 200 200)" text-anchor="middle" dominant-baseline="middle" fill="${TXT[c]}" font-family="DM Sans,sans-serif" font-weight="700" font-size="13">${t.s}</text>`});
+ for(let i=0;i<N;i++){const[x,y]=P(i*A+A/2,192);s+=`<circle cx="${x}" cy="${y}" r="3" fill="#fff6e6"/>`}
+ s+='<circle cx="200" cy="200" r="44" fill="#fff3f8" stroke="#c8963e" stroke-width="3"/><path d="M200 200 C178 178 160 184 164 200 C160 216 178 222 200 200Z M200 200 C222 178 240 184 236 200 C240 216 222 222 200 200Z" fill="#e2337f"/><path d="M196 204 L186 232 L194 228 L198 236 Z M204 204 L214 232 L206 228 L202 236 Z" fill="#b81d63"/><circle cx="200" cy="200" r="8" fill="#7a1846"/>';
+ $('wheel').innerHTML=s}
+function setWheel(anim){const{i}=pick();const w=$('wheel');rot=rot-(rot%360)+(anim?2160:0)+((360-(i*A+A/2)+720)%360);
+ w.style.transition=anim&&!reduce?`transform ${SPIN/1000}s cubic-bezier(.12,.75,.12,1)`:'none';w.style.transform=`rotate(${rot}deg)`}
+const phase=()=>!S.spunAt?'ready':Date.now()<S.spunAt+SPIN?'spinning':Date.now()<S.endAt?'search':'done';
+const clock=()=>{const s=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const pin=q=>'https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q);
+let last='';
+function render(){
+ const joined=!!(S.name&&S.code);$('joinsec').hidden=joined;$('gamesec').hidden=!joined;
+ $('who').innerHTML=joined?`${esc(S.name)} · partie <b>${esc(S.code)}</b><button class="ghost" id="leave">Changer</button>`:'';
+ if(!joined)return;
+ const ph=phase();last=ph;const{i,tw}=pick(),t=T[i];
+ $('spin').disabled=ph!=='ready';$('spin').textContent=ph==='ready'?'Tourne !':ph==='spinning'?'Ça tourne…':'Round en cours';
+ $('mins').disabled=ph!=='ready';$('mins').value=String(S.mins);
+ const st=ph==='ready'||ph==='spinning'?[1,'Tourne la roue']:ph==='search'?[2,'Cherche ton look et mets tes photos']:[3,'Envoie ton moodboard et votez'];
+ const c=$('card'),hd=`<p class="step"><b>Étape ${st[0]}/3</b> · ${st[1]}</p><p class="round">Partie ${esc(S.code)}</p><p class="big">Round ${S.round}</p>`;
+ if(ph==='ready')c.innerHTML=hd+`<p class="mute">Vérifiez que vous êtes toutes au <b>round ${S.round}</b>, avec le même code et le même chrono. Puis chacune appuie sur « Tourne ! » : ça tombe sur le même thème chez tout le monde.</p>`;
+ else if(ph==='spinning')c.innerHTML=hd+'<h2>Ça tourne…</h2>';
+ else c.innerHTML=hd+`<h2>${esc(t.n)}</h2><div class="twist"><b>Le défi</b>${esc(tw)}</div>
+  ${ph==='search'?`<div class="timer" id="tm">${clock()}</div>`:'<p class="timer" style="font-size:40px">Stop ! Montrez vos looks</p>'}
+  <p class="mute" style="margin:0">Idées : ${esc(t.k)}</p>
+  <ol style="margin:14px 0 0;padding-left:20px"><li>Cherche ton look sur Pinterest.</li><li>Fais une capture d'écran de chaque photo.</li><li>Mets tes photos dans le jeu, plus bas.</li><li>Appuie sur « Envoyer mon moodboard » pour l'envoyer dans le groupe.</li></ol>
+  <div class="acts"><a href="${pin(t.q)}" target="_blank" rel="noopener">Ouvrir Pinterest</a>${ph==='search'?'<button class="ghost" id="done">J\'ai fini</button>':''}</div>`;
+ $('looksec').hidden=$('votesec').hidden=ph==='ready'||ph==='spinning';
+ $('pics').innerHTML=EL.map((k,j)=>slots[k]?`<div class="pic${j?'':' main'}"><img src="${slots[k].url}" alt="${k}"><span class="lab">${k}</span><button data-del="${k}" aria-label="Retirer ${k}">×</button></div>`
+  :`<div class="pic${j?'':' main'}"><label class="up"><b>+</b>${k}${j?'':'<br>obligé'}<input type="file" accept="image/*" data-s="${k}"></label></div>`).join('');
+ $('send').disabled=$('see').disabled=!slots.Tenue;
+ $('sendhint').textContent=slots.Tenue?'':'Mets au moins ta tenue pour faire ton moodboard.';
+}
+async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1100/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(b=>r(b||f),'image/jpeg',.82))}catch(e){return f}}
+async function board(){
+ const{i}=pick(),ks=EL.filter(k=>slots[k]),W=1080,H=1350,top=110,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+ x.fillStyle='#fde4ee';x.fillRect(0,0,W,H);x.fillStyle='#7a1846';x.font='italic 500 58px "Bodoni Moda",Georgia,serif';x.fillText(S.name.slice(0,20),40,72);
+ x.font='700 26px "DM Sans",sans-serif';x.fillStyle='#e2337f';x.textAlign='right';x.fillText(T[i].n+' · Round '+S.round,W-40,70);x.textAlign='left';
+ const tile=async(k,X,Y,w,h)=>{let im=null;try{im=await createImageBitmap(slots[k].blob)}catch(e){}x.save();rr(X,Y,w,h,22);x.clip();x.fillStyle='#f8c8da';x.fillRect(X,Y,w,h);
+  if(im){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;x.drawImage(im,X+(w-iw)/2,Y+(h-ih)/2,iw,ih)}x.restore();
+  x.font='700 22px "DM Sans",sans-serif';const tw=x.measureText(k).width+24;x.fillStyle='rgba(255,255,255,.9)';rr(X+12,Y+h-48,tw,36,18);x.fill();x.fillStyle='#7a1846';x.fillText(k,X+24,Y+h-23)};
+ const rest=ks.filter(k=>k!=='Tenue'),g=16,m=40,ah=H-top-m;
+ if(!rest.length)await tile('Tenue',m,top,W-2*m,ah);
+ else{const lw=Math.round((W-2*m-g)*.58);await tile('Tenue',m,top,lw,ah);const rw=W-2*m-g-lw,cols=rest.length>3?2:1,rows=Math.ceil(rest.length/cols),cw=(rw-g*(cols-1))/cols,ch=(ah-g*(rows-1))/rows;
+  for(let n=0;n<rest.length;n++)await tile(rest[n],m+lw+g+(n%cols)*(cw+g),top+Math.floor(n/cols)*(ch+g),cw,ch)}
+ return await new Promise(r=>cv.toBlob(b=>r(b),'image/jpeg',.88));
+}
+function clearSlots(){for(const k in slots)URL.revokeObjectURL(slots[k].url);slots={};$('prev').hidden=true}
+
+$('jf').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim(),c=$('code').value.trim().toUpperCase().replace(/\s+/g,'');if(!n||!c)return;
+ if(c!==S.code){S.round=1;S.spunAt=S.endAt=null;clearSlots()}S.name=n;S.code=c;save();setWheel(false);render()};
+$('spin').onclick=()=>{if(phase()!=='ready')return;S.mins=+$('mins').value;S.spunAt=Date.now();S.endAt=S.spunAt+SPIN+S.mins*60000;save();setWheel(true);render();setTimeout(render,SPIN+60)};
+$('mins').onchange=e=>{S.mins=+e.target.value;save()};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='leave'){$('nm').value=S.name;$('code').value=S.code;S.name='';save();render()}
+ else if(b.id==='done'){S.endAt=Date.now();save();render()}
+ else if(b.dataset.del){URL.revokeObjectURL(slots[b.dataset.del].url);delete slots[b.dataset.del];render()}
+});
+document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k||!e.target.files.length)return;const b=await shrink(e.target.files[0]);if(slots[k])URL.revokeObjectURL(slots[k].url);slots[k]={blob:b,url:URL.createObjectURL(b)};render()});
+$('see').onclick=async()=>{const b=await board();const p=$('prev');if(p.dataset.u)URL.revokeObjectURL(p.dataset.u);p.src=p.dataset.u=URL.createObjectURL(b);p.hidden=false;p.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})};
+$('send').onclick=async()=>{const b=await board(),f=new File([b],`moodboard-${S.name}-round${S.round}.jpg`,{type:'image/jpeg'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:`Mon look · ${T[pick().i].n} · Round ${S.round}`});return}}catch(err){if(err&&err.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Moodboard enregistré : envoie-le dans le groupe')};
+$('next').onclick=()=>{S.round++;S.spunAt=S.endAt=null;save();clearSlots();$('tieres').textContent='';setWheel(false);render();scrollTo({top:0,behavior:reduce?'auto':'smooth'})};
+$('tf').onsubmit=e=>{e.preventDefault();const n=$('tiein').value.split(/[,;\n]+| et /).map(s=>s.trim()).filter(Boolean);if(n.length<2)return toast('Mets au moins 2 prénoms');$('tieres').textContent=n[Math.floor(Math.random()*n.length)]+' gagne le round !'};
+setInterval(()=>{if(!S.code)return;const ph=phase();if(ph!==last){render();if(ph==='done')try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}else if(ph==='search'){const t=$('tm');if(t)t.textContent=clock()}},250);
+drawWheel();if(S.code)setWheel(false);render();
+}
+</script>
+</body>
+</html>
